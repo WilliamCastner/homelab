@@ -1,0 +1,42 @@
+# apps: subscription tracking (Wallos), notes (Memos) and automations (n8n).
+name: apps
+
+services:
+  wallos:
+    image: bellamy/wallos:latest
+    container_name: wallos
+    restart: unless-stopped
+    ports:
+      - "8282:80"
+    environment:
+      TZ: ${TZ:-America/Los_Angeles}
+    volumes:
+      - ${DATA_DIR:-/srv/homelab}/wallos/db:/var/www/html/db
+      - ${DATA_DIR:-/srv/homelab}/wallos/logos:/var/www/html/images/uploads/logos
+
+  memos:
+    image: neosmemo/memos:stable
+    container_name: memos
+    restart: unless-stopped
+    ports:
+      - "5230:5230"
+    volumes:
+      - ${DATA_DIR:-/srv/homelab}/memos:/var/opt/memos
+
+  n8n:
+    image: docker.n8n.io/n8nio/n8n:latest
+    container_name: n8n
+    restart: unless-stopped
+    ports:
+      - "5678:5678"
+    environment:
+      TZ: ${TZ:-America/Los_Angeles}
+      GENERIC_TIMEZONE: ${TZ:-America/Los_Angeles}
+      N8N_HOST: ${SERVER_HOST:-localhost}
+      N8N_PORT: "5678"
+      N8N_PROTOCOL: http
+      WEBHOOK_URL: http://${SERVER_HOST:-localhost}:5678/
+      # Plain HTTP inside the tailnet for now. Remove this once Caddy serves HTTPS.
+      N8N_SECURE_COOKIE: "false"
+    volumes:
+      - ${DATA_DIR:-/srv/homelab}/n8n:/home/node/.n8n

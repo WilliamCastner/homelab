@@ -1,0 +1,15 @@
+# Secrets and per-machine settings
+.env
+!.env.example
+
+# Service data lives in /srv/homelab, never in the repo
+data/
+
+# Files Homepage creates at runtime
+stacks/core/homepage/logs/
+stacks/core/homepage/kubernetes.yaml
+stacks/core/homepage/proxmox.yaml
+stacks/core/homepage/custom.css
+stacks/core/homepage/custom.js
+
+.DS_Store

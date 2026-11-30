@@ -1,0 +1,96 @@
+# core: ad blocking, the dashboard, monitoring, alerts and container management.
+# Start this stack first: cp .env.example .env, fill it in, docker compose up -d
+name: core
+
+services:
+  adguardhome:
+    image: adguard/adguardhome:latest
+    container_name: adguardhome
+    restart: unless-stopped
+    ports:
+      - "53:53/tcp"
+      - "53:53/udp"
+      # Setup wizard. When it asks for the admin interface port, keep 3000.
+      - "3000:3000/tcp"
+    volumes:
+      - ${DATA_DIR:-/srv/homelab}/adguardhome/work:/opt/adguardhome/work
+      - ${DATA_DIR:-/srv/homelab}/adguardhome/conf:/opt/adguardhome/conf
+
+  homepage:
+    image: ghcr.io/gethomepage/homepage:latest
+    container_name: homepage
+    restart: unless-stopped
+    ports:
+      - "3001:3000"
+    environment:
+      HOMEPAGE_ALLOWED_HOSTS: ${HOMEPAGE_ALLOWED_HOSTS:-}
+      # Used as {{HOMEPAGE_VAR_SERVER}} in homepage/services.yaml
+      HOMEPAGE_VAR_SERVER: ${SERVER_HOST:-localhost}
+    volumes:
+      - ./homepage:/app/config
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+
+  uptime-kuma:
+    image: louislam/uptime-kuma:2
+    container_name: uptime-kuma
+    restart: unless-stopped
+    ports:
+      - "3003:3001"
+    volumes:
+      - ${DATA_DIR:-/srv/homelab}/uptime-kuma:/app/data
+
+  ntfy:
+    image: binwiederhier/ntfy:latest
+    container_name: ntfy
+    restart: unless-stopped
+    command: serve
+    ports:
+      - "8081:80"
+    environment:
+      TZ: ${TZ:-America/Los_Angeles}
+      # Must match the server address you add in the ntfy iPhone app, exactly.
+      NTFY_BASE_URL: http://${SERVER_HOST:-localhost}:8081
+      # iOS only delivers instant notifications through ntfy.sh's relay.
+      # The message itself is still fetched from this server.
+      NTFY_UPSTREAM_BASE_URL: https://ntfy.sh
+      NTFY_CACHE_FILE: /var/cache/ntfy/cache.db
+    volumes:
+      - ${DATA_DIR:-/srv/homelab}/ntfy/cache:/var/cache/ntfy
+
+  beszel:
+    image: henrygd/beszel:latest
+    container_name: beszel
+    restart: unless-stopped
+    ports:
+      - "8090:8090"
+    volumes:
+      - ${DATA_DIR:-/srv/homelab}/beszel/data:/beszel_data
+      - ${DATA_DIR:-/srv/homelab}/beszel/socket:/beszel_socket
+
+  # Reports this machine's stats to the hub above over a shared socket.
+  # In Beszel, click Add System, use /beszel_socket/beszel.sock as the host,
+  # and copy the key and token into .env.
+  beszel-agent:
+    image: henrygd/beszel-agent:latest
+    container_name: beszel-agent
+    restart: unless-stopped
+    network_mode: host
+    volumes:
+      - ${DATA_DIR:-/srv/homelab}/beszel/agent:/var/lib/beszel-agent
+      - ${DATA_DIR:-/srv/homelab}/beszel/socket:/beszel_socket
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    environment:
+      LISTEN: /beszel_socket/beszel.sock
+      HUB_URL: http://localhost:8090
+      KEY: ${BESZEL_KEY:-}
+      TOKEN: ${BESZEL_TOKEN:-}
+
+  portainer:
+    image: portainer/portainer-ce:lts
+    container_name: portainer
+    restart: unless-stopped
+    ports:
+      - "9443:9443"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ${DATA_DIR:-/srv/homelab}/portainer:/data

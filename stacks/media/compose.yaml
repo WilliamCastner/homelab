@@ -1,0 +1,43 @@
+# media: movies and TV (Jellyfin) and music (Navidrome).
+# Jellyfin uses the NVIDIA GPU to convert video on the fly for devices that can't play a file.
+name: media
+
+services:
+  jellyfin:
+    image: jellyfin/jellyfin:latest
+    container_name: jellyfin
+    restart: unless-stopped
+    user: ${PUID:-1000}:${PGID:-1000}
+    ports:
+      - "8096:8096"
+    environment:
+      JELLYFIN_PublishedServerUrl: http://${SERVER_HOST:-localhost}:8096
+      NVIDIA_VISIBLE_DEVICES: all
+      NVIDIA_DRIVER_CAPABILITIES: all
+    volumes:
+      - ${DATA_DIR:-/srv/homelab}/jellyfin/config:/config
+      - ${DATA_DIR:-/srv/homelab}/jellyfin/cache:/cache
+      - ${MOVIES_DIR:-/mnt/media/movies}:/media/movies:ro
+      - ${TV_DIR:-/mnt/media/tv}:/media/tv:ro
+    # GPU access. Then turn on NVENC in Dashboard > Playback > Transcoding.
+    runtime: nvidia
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+
+  navidrome:
+    image: deluan/navidrome:latest
+    container_name: navidrome
+    restart: unless-stopped
+    user: ${PUID:-1000}:${PGID:-1000}
+    ports:
+      - "4533:4533"
+    environment:
+      ND_LOGLEVEL: info
+    volumes:
+      - ${DATA_DIR:-/srv/homelab}/navidrome:/data
+      - ${MUSIC_DIR:-/mnt/media/music}:/music:ro

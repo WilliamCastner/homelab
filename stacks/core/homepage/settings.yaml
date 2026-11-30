@@ -1,0 +1,16 @@
+title: Homelab
+theme: dark
+color: slate
+headerStyle: clean
+statusStyle: dot
+
+layout:
+  Media:
+    style: row
+    columns: 3
+  Apps:
+    style: row
+    columns: 4
+  Server:
+    style: row
+    columns: 3

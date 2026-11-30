@@ -1,0 +1,14 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended", "docker:pinDigests"],
+  "timezone": "America/Los_Angeles",
+  "schedule": ["before 6am on saturday"],
+  "packageRules": [
+    {
+      "description": "One weekly PR for routine container updates",
+      "matchManagers": ["docker-compose"],
+      "matchUpdateTypes": ["digest", "patch", "minor", "pin", "pinDigest"],
+      "groupName": "container images"
+    }
+  ]
+}

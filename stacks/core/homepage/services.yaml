@@ -1,0 +1,84 @@
+# Dashboard tiles. {{HOMEPAGE_VAR_SERVER}} is SERVER_HOST from stacks/core/.env,
+# so no hostnames or IPs are committed. "container" shows a live status dot.
+
+- Media:
+    - Jellyfin:
+        icon: jellyfin.png
+        href: http://{{HOMEPAGE_VAR_SERVER}}:8096
+        description: Movies and TV
+        server: local
+        container: jellyfin
+    - Navidrome:
+        icon: navidrome.png
+        href: http://{{HOMEPAGE_VAR_SERVER}}:4533
+        description: Music
+        server: local
+        container: navidrome
+    - Immich:
+        icon: immich.png
+        href: http://{{HOMEPAGE_VAR_SERVER}}:2283
+        description: Photo backup
+        server: local
+        container: immich_server
+
+- Apps:
+    - Open WebUI:
+        icon: open-webui.png
+        href: http://{{HOMEPAGE_VAR_SERVER}}:3002
+        description: Private AI chat
+        server: local
+        container: open-webui
+    - Wallos:
+        icon: wallos.png
+        href: http://{{HOMEPAGE_VAR_SERVER}}:8282
+        description: Subscriptions
+        server: local
+        container: wallos
+    - Memos:
+        icon: memos.png
+        href: http://{{HOMEPAGE_VAR_SERVER}}:5230
+        description: Notes
+        server: local
+        container: memos
+    - n8n:
+        icon: n8n.png
+        href: http://{{HOMEPAGE_VAR_SERVER}}:5678
+        description: Automations
+        server: local
+        container: n8n
+
+- Server:
+    - Beszel:
+        icon: beszel.png
+        href: http://{{HOMEPAGE_VAR_SERVER}}:8090
+        description: CPU, temperatures, disk
+        server: local
+        container: beszel
+    - Uptime Kuma:
+        icon: uptime-kuma.png
+        href: http://{{HOMEPAGE_VAR_SERVER}}:3003
+        description: Is everything up?
+        server: local
+        container: uptime-kuma
+    - AdGuard Home:
+        icon: adguard-home.png
+        href: http://{{HOMEPAGE_VAR_SERVER}}:3000
+        description: Network-wide ad blocking
+        server: local
+        container: adguardhome
+    - ntfy:
+        icon: ntfy.png
+        href: http://{{HOMEPAGE_VAR_SERVER}}:8081
+        description: Alerts
+        server: local
+        container: ntfy
+    - Portainer:
+        icon: portainer.png
+        href: https://{{HOMEPAGE_VAR_SERVER}}:9443
+        description: Containers
+        server: local
+        container: portainer
+    - Cockpit:
+        icon: cockpit.png
+        href: https://{{HOMEPAGE_VAR_SERVER}}:9090
+        description: Server admin

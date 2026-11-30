@@ -1,0 +1,3 @@
+# Lets tiles show whether their container is running (the "container:" lines in services.yaml).
+local:
+  socket: /var/run/docker.sock
