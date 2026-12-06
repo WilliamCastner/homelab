@@ -6,7 +6,8 @@
 #   sudo ./scripts/bootstrap.sh
 #
 # It:
-#   1. updates packages and turns on automatic security updates
+#   1. updates packages and turns on automatic security updates, with a restart
+#      at 4am on the days an update needs one
 #   2. keeps the laptop running 24/7 with the lid closed
 #   3. caps the battery at about 60% (Lenovo Conservation Mode)
 #   4. frees port 53 so AdGuard Home can be the network's DNS server
@@ -14,12 +15,13 @@
 #   6. creates the data folders the stacks expect
 #
 # Override the defaults with environment variables, for example:
-#   sudo TIMEZONE=Europe/London DATA_DIR=/data ./scripts/bootstrap.sh
+#   sudo TIMEZONE=Europe/London DATA_DIR=/data REBOOT_TIME=03:00 ./scripts/bootstrap.sh
 
 set -euo pipefail
 
 TIMEZONE="${TIMEZONE:-America/Los_Angeles}"
 DATA_DIR="${DATA_DIR:-/srv/homelab}"
+REBOOT_TIME="${REBOOT_TIME:-04:00}"
 ADMIN_USER="${SUDO_USER:-}"
 
 log()  { printf '\n\033[1m==> %s\033[0m\n' "$*"; }
@@ -47,6 +49,13 @@ log "Turning on automatic security updates"
 cat > /etc/apt/apt.conf.d/20auto-upgrades <<'EOF'
 APT::Periodic::Update-Package-Lists "1";
 APT::Periodic::Unattended-Upgrade "1";
+EOF
+
+# Kernel and library fixes only take effect after a restart. Without this they
+# sit installed but unused until someone remembers to reboot.
+cat > /etc/apt/apt.conf.d/52unattended-upgrades-homelab <<EOF
+Unattended-Upgrade::Automatic-Reboot "true";
+Unattended-Upgrade::Automatic-Reboot-Time "$REBOOT_TIME";
 EOF
 
 timedatectl set-timezone "$TIMEZONE"
