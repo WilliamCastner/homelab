@@ -63,8 +63,8 @@ In each `.env`, `SERVER_HOST` is the name the server has in `tailscale status`. 
 
 Every app in this stack asks you to create its admin account the first time you open it, and until you do, anyone on the network can. Open each one right after starting the stack.
 
-- **AdGuard Home:** open `http://<server>:3000` and run the setup wizard. Keep the admin interface on port **3000**. Then reserve the server's home IP in the router's DHCP settings so it never changes, and set the router's DNS server to that IP, so every device gets ad blocking. To keep ad blocking away from home, add the server's Tailscale IP as a DNS nameserver in the Tailscale admin console.
-- **Portainer:** open `https://<server>:9443` and create the admin account within five minutes of starting the stack. After that it locks its setup page; `docker restart portainer` opens it again.
+- **AdGuard Home:** open `http://<server>:3000` and run the setup wizard. It suggests port 80 for the admin interface: change that to **3000**, or the dashboard won't load once the wizard finishes. Then reserve the server's home IP in the router's DHCP settings so it never changes, and set the router's DNS server to that IP, so every device gets ad blocking. To keep ad blocking away from home, add the server's Tailscale IP as a DNS nameserver in the Tailscale admin console.
+- **Portainer:** open `https://<server>:9443` and create the admin account within five minutes of starting the stack. It asks for a setup token, which `docker logs portainer` prints. After five minutes it locks its setup page; `docker restart portainer` opens it again with a new token.
 - **Beszel:** open `http://<server>:8090`, create an account, click **Add System**, enter `/beszel_socket/beszel.sock` as the host, and copy the key and token into `.env`. Then `docker compose up -d beszel-agent`.
 - **ntfy:** install the ntfy app on the iPhone, add the server as `http://<server>:8081` (it has to match `NTFY_BASE_URL` exactly), and subscribe to a topic like `homelab`.
 - **Uptime Kuma:** open `http://<server>:3003`, add a monitor for each service, and add ntfy as the notification method.
