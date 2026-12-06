@@ -12,7 +12,13 @@ From a wiped laptop to a running server. Each step lines up with the [roadmap](.
 
 1. Download **Ubuntu Server 26.04 LTS** (the LTS one, not the newer interim release) and write it to a USB stick of 8 GB or more.
 2. Boot from the stick and install. Tick **Install OpenSSH server** when asked.
-3. Plug in an Ethernet cable if you can. It's more reliable than Wi-Fi for streaming.
+3. Plug in an Ethernet cable if you can, through a USB-C adapter if the laptop has no port. It's more reliable than Wi-Fi for streaming.
+4. Give `/` more room. With the default LVM layout the installer hands it only 100 GB, however big the SSD is, and Docker images, AI models and databases all land there. Growing it works while the system is running; shrinking it later doesn't, so leave some of the disk unallocated:
+
+   ```sh
+   sudo vgs                                            # VFree is what's unused
+   sudo lvextend -r -L 400G /dev/ubuntu-vg/ubuntu-lv
+   ```
 
 ## 3. Run the bootstrap script
 
@@ -39,6 +45,8 @@ sudo tailscale up --ssh
 
 Open the link it prints and log in. Install Tailscale on the iPhone and Mac with the same account, and the server is reachable from anywhere by its name (turn on MagicDNS in the Tailscale admin console). Nothing needs forwarding on the router.
 
+While you're in the admin console, open the server's menu and choose **Disable key expiry**. Otherwise it drops off the tailnet after 180 days and stays off until someone logs in again at its keyboard.
+
 ## 5. Stacks
 
 Start them in this order. Each one is the same three commands:
@@ -49,9 +57,14 @@ cp .env.example .env && nano .env
 docker compose up -d
 ```
 
+In each `.env`, `SERVER_HOST` is the name the server has in `tailscale status`. The examples say `homelab`; use yours.
+
 ### core
 
-- **AdGuard Home:** open `http://<server>:3000` and run the setup wizard. Keep the admin interface on port **3000**. Then set the router's DNS server to the server's home IP, so every device gets ad blocking. To keep ad blocking away from home, add the server's Tailscale IP as a DNS nameserver in the Tailscale admin console.
+Every app in this stack asks you to create its admin account the first time you open it, and until you do, anyone on the network can. Open each one right after starting the stack.
+
+- **AdGuard Home:** open `http://<server>:3000` and run the setup wizard. Keep the admin interface on port **3000**. Then reserve the server's home IP in the router's DHCP settings so it never changes, and set the router's DNS server to that IP, so every device gets ad blocking. To keep ad blocking away from home, add the server's Tailscale IP as a DNS nameserver in the Tailscale admin console.
+- **Portainer:** open `https://<server>:9443` and create the admin account within five minutes of starting the stack. After that it locks its setup page; `docker restart portainer` opens it again.
 - **Beszel:** open `http://<server>:8090`, create an account, click **Add System**, enter `/beszel_socket/beszel.sock` as the host, and copy the key and token into `.env`. Then `docker compose up -d beszel-agent`.
 - **ntfy:** install the ntfy app on the iPhone, add the server as `http://<server>:8081` (it has to match `NTFY_BASE_URL` exactly), and subscribe to a topic like `homelab`.
 - **Uptime Kuma:** open `http://<server>:3003`, add a monitor for each service, and add ntfy as the notification method.
@@ -59,7 +72,7 @@ docker compose up -d
 
 ### media
 
-Plug in the external drive and mount it at `/mnt/media` (add it to `/etc/fstab` by UUID so it mounts on boot). Then start the stack and open Jellyfin at `http://<server>:8096`. Under **Dashboard > Playback > Transcoding**, choose **NVIDIA NVENC**.
+Plug in the external drive and mount it at `/mnt/media` (add it to `/etc/fstab` by UUID so it mounts on boot, with the `nofail` option so the server still starts when the drive is unplugged). Then start the stack and open Jellyfin at `http://<server>:8096`. Under **Dashboard > Playback > Transcoding**, choose **NVIDIA NVENC**.
 
 ### photos
 
@@ -83,4 +96,4 @@ If that file doesn't exist on your kernel, the [Lenovo Legion Linux](https://git
 
 - Never commit a `.env` file. They're gitignored, but check `git status` before pushing.
 - Don't publish the server's Tailscale name, IPs or screenshots that show them.
-- Security updates install themselves. Container updates arrive as Renovate pull requests: merge them, then `docker compose pull && docker compose up -d` in that stack.
+- Security updates install themselves, and the server restarts itself at 4am on the days one needs it. Container updates arrive as Renovate pull requests: merge them, then `docker compose pull && docker compose up -d` in that stack.
